@@ -3,6 +3,7 @@ title: "Commitcraft: LLM Commit Message Agent"
 summary: MCP-based agent that writes Conventional Commits with Gemma. We red-teamed it, leaked its system prompt, then hardened it.
 date: Sep – Dec 2026
 tags: [Python, MCP, Gemma, pytest, LLM Security]
+repo: https://github.com/vishnupsuresh/commitcraft
 order: 0
 ---
 
