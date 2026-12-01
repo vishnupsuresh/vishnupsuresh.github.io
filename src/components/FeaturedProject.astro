@@ -1,6 +1,6 @@
 ---
-// Large block for the lead project on the home page: image on top, text below.
-// Only used for a project whose frontmatter has `image`; others use ProjectCard rows.
+// Large block for the lead project on the home page: image beside text on wide
+// screens, stacked on phones. Only used for a project whose frontmatter has `image`.
 interface Props {
   id: string;
   title: string;
@@ -12,48 +12,47 @@ interface Props {
 }
 const { id, title, summary, date, tags, image, imageAlt = "" } = Astro.props;
 ---
-<a class="feat" href={`/projects/${id}/`}>
+<a class="feat card" href={`/projects/${id}/`} data-reveal>
   <div class="feat-img">
     <img src={image} alt={imageAlt} loading="lazy" />
   </div>
   <div class="feat-text">
-    <div class="feat-head">
-      <h3>{title}</h3>
-      {date && <span class="feat-date">{date}</span>}
-    </div>
-    <p>{summary}</p>
-    <p class="tech">{tags.join(", ")}</p>
-    <span class="feat-cta">Read the write-up</span>
+    <p class="feat-label">Featured{date && <span> · {date}</span>}</p>
+    <h3>{title}</h3>
+    <p class="feat-sum">{summary}</p>
+    <ul class="chips">{tags.map((t) => <li class="chip">{t}</li>)}</ul>
+    <span class="feat-cta">Read the write-up <span aria-hidden="true">→</span></span>
   </div>
 </a>
 
 <style>
-  /* Whole block is one link, so the image is clickable too */
   .feat {
-    display: block;
-    color: var(--ink);
-    text-decoration: none;
-    border: 1px solid var(--rule);
-    border-radius: 8px;
+    display: grid; grid-template-columns: 1.25fr 1fr;
+    color: var(--ink); text-decoration: none;
     overflow: hidden;
-    background: var(--card);
-    transition: border-color 150ms;
+    transition: transform 200ms, box-shadow 200ms, border-color 200ms;
   }
-  .feat:hover { border-color: var(--trace); text-decoration: none; }
-  .feat:hover .feat-cta { text-decoration-thickness: 2px; }
+  .feat:hover { transform: translateY(-3px); box-shadow: var(--shadow-lift); border-color: color-mix(in srgb, var(--accent) 45%, var(--rule)); text-decoration: none; }
 
-  /* Fixed aspect ratio crops the screenshot to its most informative top area */
-  .feat-img { aspect-ratio: 16 / 7; overflow: hidden; border-bottom: 1px solid var(--rule); background: #fff; }
-  .feat-img img { width: 100%; height: 100%; object-fit: cover; object-position: top left; display: block; }
+  /* Crop the waveform screenshot to its most informative top-left area */
+  .feat-img { min-height: 260px; overflow: hidden; background: #fff; border-right: 1px solid var(--rule); }
+  .feat-img img { width: 100%; height: 100%; object-fit: cover; object-position: top left; display: block; transition: transform 500ms; }
+  .feat:hover .feat-img img { transform: scale(1.03); }
 
-  .feat-text { padding: 1.25rem 1.4rem 1.4rem; }
-  .feat-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
-  .feat h3 { font-size: 1.3rem; }
-  .feat-date { color: var(--graphite); font-size: 0.88rem; white-space: nowrap; }
-  .feat-text > p:first-of-type { margin-top: 0.4rem; }
-  .feat-cta {
-    display: inline-block; margin-top: 0.9rem;
-    color: var(--trace); font-weight: 600;
-    text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px;
+  .feat-text { display: flex; flex-direction: column; gap: 0.7rem; padding: 1.75rem; }
+  .feat-label { font-size: 0.75rem; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em; }
+  .feat-label span { color: var(--graphite); text-transform: none; letter-spacing: 0; font-weight: 500; }
+  .feat h3 { font-size: 1.65rem; font-weight: 560; }
+  .feat-sum { color: var(--graphite); }
+  .feat-cta { margin-top: auto; padding-top: 0.5rem; color: var(--accent); font-weight: 620; }
+  .feat-cta span { display: inline-block; transition: transform 200ms; }
+  .feat:hover .feat-cta span { transform: translateX(4px); }
+
+  @media (max-width: 760px) {
+    .feat { grid-template-columns: 1fr; }
+    .feat-img { min-height: 0; aspect-ratio: 16 / 8; border-right: 0; border-bottom: 1px solid var(--rule); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .feat, .feat:hover, .feat:hover .feat-img img, .feat:hover .feat-cta span { transition: none; transform: none; }
   }
 </style>

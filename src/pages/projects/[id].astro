@@ -15,34 +15,48 @@ const { title, summary, date, tags, repo } = project.data;
 ---
 <Base title={`${title} | Vishnu Suresh`} description={summary}>
   <header class="page-head">
-    <a class="back" href="/projects/">All projects</a>
+    <a class="back" href="/projects/"><span aria-hidden="true">←</span> All projects</a>
     <h1>{title}</h1>
     <p class="lede">{summary}</p>
   </header>
 
-  <section class="section">
-    <!-- Left rail holds the facts; right column holds the write-up -->
-    <dl class="facts">
-      {date && <><dt>When</dt><dd>{date}</dd></>}
-      <dt>Built with</dt><dd>{tags.join(", ")}</dd>
-      {repo && <><dt>Code</dt><dd><a href={repo} target="_blank" rel="noopener">View on GitHub</a></dd></>}
-    </dl>
-    <article class="section-body prose">
+  <div class="layout">
+    <!-- Sticky side card holds the facts; main column holds the write-up -->
+    <aside class="facts card">
+      <dl>
+        {date && <div><dt>When</dt><dd>{date}</dd></div>}
+        <div>
+          <dt>Built with</dt>
+          <dd><ul class="chips">{tags.map((t) => <li class="chip">{t}</li>)}</ul></dd>
+        </div>
+        {repo && <div><dt>Code</dt><dd><a href={repo} target="_blank" rel="noopener">View on GitHub ↗</a></dd></div>}
+      </dl>
+    </aside>
+    <article class="prose">
       <Content />
     </article>
-  </section>
+  </div>
 </Base>
 
 <style>
-  .page-head { padding: 3rem 0 2.5rem; }
-  .back { font-size: 0.92rem; }
-  .page-head h1 { margin-top: 1rem; font-size: clamp(2rem, 5vw, 3rem); font-weight: 780; font-variation-settings: "wdth" 122; }
-  .lede { margin-top: 0.85rem; max-width: 34em; font-size: 1.15rem; color: var(--graphite); }
+  .page-head { padding: 3.5rem 0 2.75rem; max-width: 760px; }
+  .back { font-size: 0.92rem; font-weight: 560; text-decoration: none; }
+  .back:hover { text-decoration: underline; }
+  .page-head h1 { margin-top: 1.25rem; font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 500; font-variation-settings: "SOFT" 100, "WONK" 1; letter-spacing: -0.025em; }
+  .lede { margin-top: 1rem; font-size: 1.18rem; color: var(--graphite); }
 
-  .facts { margin: 0; font-size: 0.92rem; }
-  .facts dt { color: var(--graphite); }
-  .facts dd { margin: 0.1rem 0 1rem; }
+  .layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 3rem; align-items: start; }
+  .facts { position: sticky; top: 88px; padding: 1.25rem 1.3rem; font-size: 0.92rem; }
+  .facts dl { margin: 0; }
+  .facts div + div { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+  .facts dt { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--graphite); margin-bottom: 0.4rem; }
+  .facts dd { margin: 0; font-weight: 560; }
 
-  /* First Markdown heading shouldn't push the article down past the rail */
+  /* First Markdown heading shouldn't push the article down past the side card */
   .prose :global(h2:first-child) { margin-top: 0; }
+
+  @media (max-width: 820px) {
+    .layout { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+    .facts { position: static; }
+  }
 </style>

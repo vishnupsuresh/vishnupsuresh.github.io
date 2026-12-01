@@ -2,8 +2,10 @@
 // Shared layout: nav, footer, fonts, and all site-wide CSS.
 // Fonts are self-hosted through @fontsource (bundled at build time), so the
 // site makes no requests to Google Fonts: faster first paint, no third-party tracking.
-import "@fontsource-variable/archivo/wdth.css";        // Archivo with width + weight axes
-import "@fontsource-variable/jetbrains-mono";          // used only inside the bit diagram
+import "@fontsource-variable/fraunces/full.css";         // display serif: headings, numbers
+import "@fontsource-variable/fraunces/full-italic.css";  // italic accents in headings
+import "@fontsource-variable/inter";                     // body text
+import "@fontsource-variable/jetbrains-mono";            // code on project pages only
 
 interface Props {
   title?: string;
@@ -18,8 +20,11 @@ const path = Astro.url.pathname;
 const nav = [
   { href: "/", label: "Home" },
   { href: "/projects/", label: "Projects" },
-  { href: "/resume.pdf", label: "Resume" },
+  { href: "/resume/", label: "Resume" },
 ];
+// A nav item is current on its own page and on any page below it (/projects/x/)
+const isCurrent = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
+const EMAIL = "vishnups0001@gmail.com";
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -33,15 +38,21 @@ const nav = [
     <!-- TODO: add public/og.png (1200x630) and uncomment for link previews -->
     <!-- <meta property="og:image" content={new URL("/og.png", Astro.site)} /> -->
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- Marks JS as available before first paint, so reveal animations never hide content for no-JS visitors -->
+    <script is:inline>document.documentElement.classList.add("js");</script>
   </head>
   <body>
-    <nav>
+    <nav class="nav">
       <div class="wrap nav-inner">
-        <a class="nav-name" href="/">Vishnu Suresh</a>
+        <a class="brand" href="/" aria-label="Vishnu Suresh, home">
+          <span class="mark" aria-hidden="true">vs</span>
+          <span class="brand-name">Vishnu Suresh</span>
+        </a>
         <ul>
           {nav.map((n) => (
-            <li><a href={n.href} aria-current={path === n.href ? "page" : undefined}>{n.label}</a></li>
+            <li><a href={n.href} aria-current={isCurrent(n.href) ? "page" : undefined}>{n.label}</a></li>
           ))}
+          <li class="nav-cta"><a class="btn btn-sm" href={`mailto:${EMAIL}`}>Contact</a></li>
         </ul>
       </div>
     </nav>
@@ -51,131 +62,216 @@ const nav = [
     <footer class="wrap">
       <div class="foot">
         <span>© {new Date().getFullYear()} Vishnu Suresh</span>
-        <span>Built with Astro, hosted on GitHub Pages</span>
+        <span class="foot-links">
+          <a href="https://github.com/vishnupsuresh" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://www.linkedin.com/in/vishnu-suresh-08b8b5284" target="_blank" rel="noopener">LinkedIn</a>
+          <a href={`mailto:${EMAIL}`}>Email</a>
+        </span>
       </div>
     </footer>
+
+    <!-- Fade sections in as they scroll into view. Skipped entirely under reduced motion (see CSS). -->
+    <script>
+      const els = document.querySelectorAll("[data-reveal]");
+      const io = new IntersectionObserver(
+        (entries) => entries.forEach((e) => {
+          if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+        }),
+        { rootMargin: "0px 0px -8% 0px" },
+      );
+      els.forEach((el) => io.observe(el));
+    </script>
   </body>
 </html>
 
 <style is:global>
-  /* ---------- Tokens ---------- */
+  /* ---------- Tokens: warm paper, ink, and one terracotta accent ---------- */
   :root {
-    --paper: #f4f6f8;
-    --ink: #18202c;
-    --graphite: #586273;
-    --rule: #d6dbe1;
-    --bit-off: #e3e7ec;
-    --trace: #1f6f55;          /* solder-mask green: the only accent */
-    --on-trace: #ffffff;       /* text on accent-filled buttons */
-    --card: #ffffff;           /* raised surfaces: buttons, featured project */
-    --wrap: 960px;
-    --rail: 180px;             /* left column for section headings */
-    --sans: "Archivo Variable", system-ui, sans-serif;
+    --paper: #faf6f0;
+    --paper-2: #f2ebe1;        /* sunken bands, chips, code backgrounds */
+    --card: #fffdf9;           /* raised surfaces */
+    --ink: #1f1a15;
+    --graphite: #6b6158;
+    --rule: #e6ddd1;
+    --accent: #b4491f;         /* terracotta, 5:1 on paper */
+    --accent-soft: color-mix(in srgb, var(--accent) 9%, transparent);
+    --on-accent: #ffffff;
+    --glow-1: #f6c9a8;         /* hero wash: peach */
+    --glow-2: #f3b8c3;         /*            rose  */
+    --glow-3: #f7dfa6;         /*            sand  */
+    --shadow: 0 1px 2px rgb(60 40 20 / 0.04), 0 10px 30px -14px rgb(60 40 20 / 0.16);
+    --shadow-lift: 0 2px 6px rgb(60 40 20 / 0.06), 0 22px 44px -18px rgb(60 40 20 / 0.28);
+    --radius: 18px;
+    --wrap: 1080px;
+    --serif: "Fraunces Variable", Georgia, serif;
+    --sans: "Inter Variable", system-ui, sans-serif;
     --mono: "JetBrains Mono Variable", ui-monospace, monospace;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --paper: #11151b;
-      --ink: #e4e8ee;
-      --graphite: #98a2b3;
-      --rule: #2a313b;
-      --bit-off: #1f252e;
-      --trace: #63c49b;
-      --on-trace: #0d1a14;     /* light green needs dark text for contrast */
-      --card: #171c23;
+      --paper: #15120f;
+      --paper-2: #211c17;
+      --card: #1c1814;
+      --ink: #f2ebe1;
+      --graphite: #a99e92;
+      --rule: #2f2822;
+      --accent: #ee8a5f;
+      --on-accent: #1d0f08;    /* light accent needs dark text for contrast */
+      --glow-1: #6b3420;
+      --glow-2: #5c2638;
+      --glow-3: #5a4418;
+      --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 30px -14px rgb(0 0 0 / 0.6);
+      --shadow-lift: 0 2px 6px rgb(0 0 0 / 0.35), 0 22px 44px -18px rgb(0 0 0 / 0.75);
     }
   }
 
   /* ---------- Base ---------- */
   * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  /* clip (not hidden) so decorative bleed never causes sideways scroll, without breaking the sticky nav */
+  html, body { overflow-x: clip; }
   body {
     margin: 0;
     background: var(--paper);
     color: var(--ink);
     font-family: var(--sans);
-    font-size: 1.0625rem;      /* 17px: slightly larger than default for comfortable reading */
-    line-height: 1.6;
-    font-variation-settings: "wdth" 100;
+    font-size: 1.03rem;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
   }
   .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 1.5rem; }
-  a { color: var(--trace); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  a { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
   a:hover { text-decoration-thickness: 2px; }
-  /* Visible keyboard focus everywhere */
-  :focus-visible { outline: 2px solid var(--trace); outline-offset: 3px; border-radius: 2px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+  ::selection { background: color-mix(in srgb, var(--accent) 22%, transparent); }
 
-  /* Headings use a wider cut of the same family: one typeface, two voices */
-  h1, h2, h3 { font-variation-settings: "wdth" 112; line-height: 1.2; margin: 0; }
-  h2 { font-size: 1.05rem; font-weight: 650; }
-  h3 { font-size: 1.1rem; font-weight: 620; }
+  /* Headings in the serif; the soft, high optical size gives large type a friendly, editorial feel */
+  h1, h2, h3 { font-family: var(--serif); font-variation-settings: "SOFT" 50, "WONK" 0; line-height: 1.12; margin: 0; letter-spacing: -0.015em; font-weight: 560; }
+  h2 { font-size: clamp(1.9rem, 3.8vw, 2.6rem); }
+  h3 { font-size: 1.2rem; font-weight: 600; }
+  h1 em, h2 em { font-style: italic; font-weight: 420; color: var(--accent); }
   p { margin: 0; }
 
-  /* ---------- Nav ---------- */
-  nav { border-bottom: 1px solid var(--rule); }
-  .nav-inner { display: flex; justify-content: space-between; align-items: center; height: 60px; }
-  .nav-name { color: var(--ink); text-decoration: none; font-weight: 700; font-variation-settings: "wdth" 115; }
-  nav ul { list-style: none; display: flex; gap: 1.5rem; margin: 0; padding: 0; }
-  nav ul a { color: var(--graphite); text-decoration: none; font-size: 0.95rem; }
-  nav ul a:hover, nav ul a[aria-current="page"] { color: var(--ink); }
-
-  /* ---------- Section layout: heading rail + content ---------- */
-  .section {
-    display: grid;
-    /* minmax(0, 1fr): without it, a wide table or code block widens the whole column */
-    grid-template-columns: var(--rail) minmax(0, 1fr);
-    gap: 2rem;
-    padding: 3rem 0;
-    border-top: 1px solid var(--rule);
+  /* ---------- Nav: sticky, frosted ---------- */
+  .nav {
+    position: sticky; top: 0; z-index: 10;
+    background: color-mix(in srgb, var(--paper) 80%, transparent);
+    backdrop-filter: saturate(1.3) blur(14px);
+    -webkit-backdrop-filter: saturate(1.3) blur(14px);
+    border-bottom: 1px solid color-mix(in srgb, var(--rule) 70%, transparent);
   }
-  .section > h2 { padding-top: 0.15rem; }
-  .section-body { max-width: 640px; }     /* keeps line length under ~80 characters */
+  .nav-inner { display: flex; justify-content: space-between; align-items: center; height: 66px; }
+  .brand { display: inline-flex; align-items: center; gap: 0.65rem; color: var(--ink); text-decoration: none; font-family: var(--serif); font-size: 1.12rem; font-weight: 600; }
+  .mark {
+    display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+    background: var(--ink); color: var(--paper);
+    font-family: var(--serif); font-style: italic; font-size: 1rem; font-weight: 500; padding-bottom: 2px;
+  }
+  .nav ul { list-style: none; display: flex; align-items: center; gap: 0.25rem; margin: 0; padding: 0; }
+  .nav ul a:not(.btn) {
+    display: block; padding: 0.4rem 0.8rem; border-radius: 999px;
+    color: var(--graphite); text-decoration: none; font-size: 0.94rem; font-weight: 500;
+    transition: color 150ms, background 150ms;
+  }
+  .nav ul a:not(.btn):hover { color: var(--ink); background: var(--paper-2); }
+  .nav ul a[aria-current="page"] { color: var(--ink); background: var(--paper-2); }
+  .nav-cta { margin-left: 0.5rem; }
+
+  /* ---------- Buttons: pills ---------- */
+  .btn {
+    display: inline-flex; align-items: center; gap: 0.45rem;
+    padding: 0.7rem 1.3rem;
+    border: 1px solid var(--ink); border-radius: 999px;
+    background: var(--ink); color: var(--paper);
+    font-weight: 600; font-size: 0.94rem; text-decoration: none; line-height: 1.2;
+    transition: transform 150ms, box-shadow 150ms, background 150ms, border-color 150ms;
+  }
+  .btn:hover { transform: translateY(-1px); box-shadow: var(--shadow); text-decoration: none; background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .btn-ghost { background: transparent; color: var(--ink); border-color: var(--rule); }
+  .btn-ghost:hover { background: var(--card); color: var(--ink); border-color: var(--ink); }
+  .btn-sm { padding: 0.45rem 0.95rem; font-size: 0.86rem; }
+
+  /* ---------- Sections ---------- */
+  .section { padding: 5.5rem 0 1rem; scroll-margin-top: 66px; }
+  .section-head { margin-bottom: 2.4rem; max-width: 640px; }
+  .section-head p:not(.eyebrow) { margin-top: 0.8rem; color: var(--graphite); font-size: 1.08rem; }
+  /* Small italic kicker above each heading */
+  .eyebrow {
+    margin-bottom: 0.7rem;
+    font-family: var(--serif); font-style: italic; font-size: 1.05rem; font-weight: 450;
+    color: var(--accent);
+  }
 
   /* ---------- Shared bits ---------- */
   .muted { color: var(--graphite); }
-  .stack > * + * { margin-top: 2rem; }    /* vertical rhythm between entries */
-  .tech { color: var(--graphite); font-size: 0.9rem; margin-top: 0.5rem; }
+  .card {
+    background: var(--card); border: 1px solid var(--rule); border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0; margin: 0; list-style: none; }
+  .chip {
+    display: inline-block; padding: 0.2rem 0.7rem; border-radius: 999px;
+    background: var(--paper-2); color: var(--graphite);
+    font-size: 0.8rem; font-weight: 500; line-height: 1.6;
+  }
+
+  /* ---------- Scroll reveal ---------- */
+  .js [data-reveal] { opacity: 0; transform: translateY(16px); transition: opacity 700ms ease, transform 700ms ease; }
+  .js [data-reveal].in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .js [data-reveal] { opacity: 1; transform: none; transition: none; }
+    .btn, .btn:hover { transition: none; transform: none; }
+  }
 
   /* Markdown on project pages */
-  .prose h2 { font-size: 1.15rem; margin: 2.25rem 0 0.6rem; }
-  .prose p, .prose ul { margin: 0 0 1rem; }
-  .prose ul { padding-left: 1.2rem; }
-  .prose li + li { margin-top: 0.35rem; }
-  .prose code { font-family: var(--mono); font-size: 0.88em; background: var(--bit-off); padding: 0.1rem 0.35rem; border-radius: 3px; }
+  .prose { max-width: 680px; }
+  .prose h2 { font-size: 1.6rem; margin: 2.75rem 0 0.8rem; }
+  .prose h3 { margin: 1.75rem 0 0.5rem; }
+  .prose p, .prose ul, .prose ol { margin: 0 0 1.05rem; }
+  .prose ul, .prose ol { padding-left: 1.2rem; }
+  .prose li + li { margin-top: 0.4rem; }
+  .prose li::marker { color: var(--accent); }
+  .prose code { font-family: var(--mono); font-size: 0.84em; background: var(--paper-2); padding: 0.1rem 0.35rem; border-radius: 5px; }
+  .prose blockquote {
+    margin: 0 0 1.25rem; padding: 0.2rem 0 0.2rem 1.1rem; border-left: 3px solid var(--accent);
+    font-family: var(--serif); font-style: italic; font-size: 1.12rem; color: var(--graphite);
+  }
 
   /* Code blocks: scroll sideways instead of breaking the layout on phones.
      Astro's syntax highlighter sets its own background; we only fix spacing. */
-  .prose pre { font-family: var(--mono); font-size: 0.85rem; line-height: 1.45; padding: 1rem; margin: 0 0 1.25rem; border-radius: 4px; overflow-x: auto; }
+  .prose pre { font-family: var(--mono); font-size: 0.85rem; line-height: 1.45; padding: 1rem 1.1rem; margin: 0 0 1.25rem; border-radius: 12px; overflow-x: auto; }
   .prose pre code { background: none; padding: 0; font-size: inherit; }
 
-  /* Figures: full column width, caption in the muted color */
   .prose figure { margin: 1.5rem 0 2rem; }
-  .prose img { display: block; max-width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 4px; background: #fff; }
+  .prose img { display: block; max-width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 12px; background: #fff; }
   .prose figcaption { margin-top: 0.6rem; font-size: 0.88rem; color: var(--graphite); }
 
   /* Tables: wrapper-free horizontal scroll so wide tables don't overflow on mobile */
   .prose table { display: block; overflow-x: auto; border-collapse: collapse; margin: 0 0 1.25rem; font-size: 0.92rem; }
-  .prose th, .prose td { text-align: left; padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
-  .prose th { font-weight: 620; }
+  .prose th, .prose td { text-align: left; padding: 0.6rem 0.9rem 0.6rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  .prose th { font-weight: 650; }
   .prose td code { white-space: nowrap; }
 
   /* ---------- Footer ---------- */
-  /* Rule lives on the inner div so it lines up with the section rules */
   .foot {
-    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;
-    color: var(--graphite); font-size: 0.85rem;
-    padding: 2rem 0 3rem;
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;
+    color: var(--graphite); font-size: 0.88rem;
+    margin-top: 5rem; padding: 2rem 0 3rem;
     border-top: 1px solid var(--rule);
   }
+  .foot-links { display: flex; gap: 1.25rem; }
+  .foot-links a { color: var(--graphite); text-decoration: none; }
+  .foot-links a:hover { color: var(--accent); }
 
-  /* ---------- Mobile: rail collapses above content ---------- */
+  /* ---------- Mobile ---------- */
   @media (max-width: 720px) {
-    .section { grid-template-columns: minmax(0, 1fr); gap: 1rem; padding: 2.25rem 0; }
-    nav ul { gap: 1rem; }
+    .section { padding-top: 4rem; }
+    .brand-name { display: none; }      /* monogram alone keeps the nav on one line */
   }
   @media (max-width: 420px) {
-    .wrap { padding: 0 1.15rem; }
-    .nav-name { font-size: 0.95rem; }
-    nav ul { gap: 0.85rem; }
-    nav ul a { font-size: 0.88rem; }
+    .wrap { padding: 0 1rem; }
+    .nav ul a:not(.btn) { padding: 0.4rem 0.55rem; font-size: 0.9rem; }
+    .nav-cta { margin-left: 0.25rem; }
   }
 </style>

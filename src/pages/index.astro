@@ -1,5 +1,5 @@
 ---
-// Home page: hero, about, education, experience, projects, skills, leadership.
+// Home page: hero, about, projects, experience, education, skills, leadership, contact.
 // Experience and leadership live here as plain data arrays rather than a
 // content collection: they're short and rarely change, so separate files
 // would add overhead without benefit.
@@ -9,53 +9,62 @@ import FeaturedProject from "../components/FeaturedProject.astro";
 import { getCollection } from "astro:content";
 
 const projects = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
-// First project with an image is featured large; the rest are list rows.
+// First project with an image is featured large; the rest fill a two-column grid.
 const lead = projects.find((p) => p.data.image);
-const rest = projects.filter((p) => p !== lead).slice(0, 3);
+const rest = projects.filter((p) => p !== lead).slice(0, 4);
 
 const GITHUB = "https://github.com/vishnupsuresh";
 const LINKEDIN = "https://www.linkedin.com/in/vishnu-suresh-08b8b5284";
+const EMAIL = "vishnups0001@gmail.com";
+
+// Headline numbers for the hero card, each backed by a resume bullet.
+const stats = [
+  { value: "4/4", label: "system-prompt leak attempts blocked by Commitcraft's guard" },
+  { value: "20", label: "instructions in the ISA of my custom 32-bit CPU" },
+  { value: "85%", label: "test accuracy detecting brain disorders from EEG" },
+  { value: "700+", label: "devices tracked for a NYC agency" },
+];
 
 // Skills grouped by area, matching the resume so the two never disagree.
 const skills = [
-  { group: "Languages", items: ["Python", "C", "C++", "JavaScript", "HTML", "Java", "SystemVerilog"] },
-  { group: "Data & ML", items: ["TensorFlow", "PyTorch", "Pandas", "NumPy", "Streamlit", "Snowflake", "MS SQL Server", "Power BI", "Excel"] },
-  { group: "Systems", items: ["Git", "Linux", "GTKWave", "Raspberry Pi", "Arduino", "ServiceNow"] },
-  { group: "IT & Support", items: ["Microsoft Intune", "SCCM / MDT", "Windows", "Microsoft 365"] },
+  { group: "Languages", items: ["Python", "C++", "C", "Java", "SystemVerilog", "SQL"] },
+  { group: "Frameworks & Libraries", items: ["TensorFlow", "PyTorch", "Pandas", "NumPy", "pytest", "MCP"] },
+  { group: "Tools", items: ["Git", "Linux", "Make", "GTKWave", "Raspberry Pi", "Arduino"] },
+  { group: "Platforms", items: ["Microsoft Intune", "SCCM / MDT", "ServiceNow", "Microsoft 365"] },
 ];
 
 const courses = [
+  "Data Structures & Algorithms",
   "Computer Architecture",
   "Digital Logic Design",
-  "Data Structures & Algorithms",
-  "Procedural Programming",
-  "Introduction to Computer Science",
-  "Agentic Coding (Sophomore Projects)",
+  "C Programming",
+  "Python",
+  "Agentic Coding",
   "Linear Algebra",
   "Probability",
   "Calculus I & II",
   "Vector Calculus",
 ];
-const EMAIL = "vishnups0001@gmail.com";
 
 const experience = [
   {
     role: "College Aide, IT Operations",
     org: "NYC Department of Youth and Community Development",
+    place: "New York, NY",
     dates: "Jan 2026 – Present",
     points: [
-      "Built an Excel inventory tracker for 700+ laptops, desktops, phones, and monitors across 300+ employees, cutting device lookups from 15 minutes to 1 minute.",
-      "Resolved 500+ ServiceNow tickets on device compliance, provisioning, and authentication across Intune/MDM, Windows Hello for Business, and SCCM/MDT.",
-      "Imaged and deployed 100+ laptops and desktops to enterprise compliance standards.",
+      "Built an Excel inventory database tracking 700+ laptops, desktops, phones, and monitors across 300+ employees, cutting device lookups from 15 minutes to 1 minute.",
+      "Troubleshot 500+ ServiceNow tickets spanning device compliance, provisioning, and authentication across Intune/MDM, Windows Hello for Business, and SCCM/MDT.",
+      "Imaged and deployed 100+ laptops and desktops to meet enterprise compliance policies.",
     ],
   },
   {
     role: "Instructor",
     org: "Mathnasium Learning Center",
+    place: "New Hyde Park, NY",
     dates: "Jul 2024 – Aug 2025",
     points: [
-      "Taught structured math problem-solving to 40+ students in grades K–12.",
-      "Assessed skill gaps with diagnostic tests and tracked individualized learning plans; 89% of students advanced a grade level in 6 months.",
+      "Taught math problem-solving to 40+ K–12 students; tracked progress against individualized plans, helping 89% advance a grade level in 6 months.",
     ],
   },
 ];
@@ -63,186 +72,353 @@ const experience = [
 const leadership = [
   { title: "IEEE Student Branch", role: "Board Member" },
   { title: "Cooper OPS", role: "Instructor", note: "Co-teach technical sessions, including one on number systems." },
-  { title: "Cooper Union Hoops", role: "Founder" },
+  { title: "Cooper Union Hoops", role: "Founder", note: "Started the school's basketball club." },
   { title: "ACM Student Chapter", role: "Founder (in progress)", note: "Starting Cooper Union's first ACM chapter." },
 ];
 ---
 <Base>
   <header class="hero">
-    <!-- Decorative dot grid, faded at the edges with a mask; hidden from screen readers -->
-    <div class="hero-grid" aria-hidden="true"></div>
+    <!-- Soft blurred color wash behind the hero; decorative, hidden from screen readers -->
+    <div class="wash" aria-hidden="true"><i></i><i></i><i></i></div>
+
     <div class="hero-content">
       <p class="status"><span class="dot" aria-hidden="true"></span>Open to Summer 2027 internships</p>
-      <h1 class="hero-name">Vishnu Suresh</h1>
+      <h1 class="hero-name">Vishnu <em>Suresh</em></h1>
       <p class="hero-line">
-        Computer Science student at The Cooper Union. I build hardware and train
-        machine learning models.
+        Computer Science at The Cooper Union. I design hardware, train machine learning
+        models, and build LLM agents that hold up against attack.
       </p>
-      <dl class="hero-meta">
+      <div class="hero-links">
+        <a class="btn" href="/resume/">View resume</a>
+        <a class="btn btn-ghost" href="#projects">See projects</a>
+      </div>
+      <ul class="socials">
+        <li><a href={GITHUB} target="_blank" rel="noopener">GitHub</a></li>
+        <li><a href={LINKEDIN} target="_blank" rel="noopener">LinkedIn</a></li>
+        <li><a href={`mailto:${EMAIL}`}>{EMAIL}</a></li>
+      </ul>
+    </div>
+
+    <aside class="highlights card" aria-label="Highlights">
+      <dl class="stats">
+        {stats.map((s) => (
+          <div>
+            <dt>{s.value}</dt>
+            <dd>{s.label}</dd>
+          </div>
+        ))}
+      </dl>
+      <dl class="facts">
         <div><dt>Degree</dt><dd>B.S. Computer Science</dd></div>
         <div><dt>Graduating</dt><dd>May 2029</dd></div>
         <div><dt>Based in</dt><dd>New York City</dd></div>
       </dl>
-      <div class="hero-links">
-        <a class="btn" href="/resume.pdf" target="_blank" rel="noopener">View resume</a>
-        <a class="btn" href={GITHUB} target="_blank" rel="noopener">GitHub</a>
-        <a class="btn" href={LINKEDIN} target="_blank" rel="noopener">LinkedIn</a>
-        <a class="btn" href={`mailto:${EMAIL}`}>Email</a>
-      </div>
-    </div>
+    </aside>
   </header>
 
-  <section class="section">
-    <h2>About</h2>
-    <div class="section-body">
-      <p>
-        I work across hardware, machine learning, and enterprise IT. I've designed a pipelined 32-bit CPU in
-        SystemVerilog, trained a CNN that detects brain disorders from EEG data at 85% accuracy, and support
-        700+ devices for a New York City agency. I'm looking for Summer 2027 internships in software, data, and ML.
-      </p>
-      <p class="para">
-        Outside of class, I play basketball, tennis, and bowling with my friends. I founded Cooper Union Hoops, the school's
-        basketball club.
-      </p>
+  <section class="section about" id="about" data-reveal>
+    <div class="section-head">
+      <p class="eyebrow">About</p>
+      <h2>Hardware, machine learning, <em>and agents.</em></h2>
     </div>
-  </section>
-
-  <section class="section">
-    <h2>Education</h2>
-    <div class="section-body">
-      <div class="entry-head">
-        <h3>The Cooper Union</h3>
-        <span class="muted date">Expected May 2029</span>
+    <div class="about-grid">
+      <div class="about-text">
+        <p>
+          I like knowing how things work at every layer. I've designed a pipelined 32-bit CPU in
+          SystemVerilog, trained a CNN that detects brain disorders from EEG data, and most recently built an
+          LLM commit-message agent with my team. We attacked it, watched it leak its whole system
+          prompt, and then built the defenses that stopped the leak.
+        </p>
+        <p>
+          During the school year I work in IT operations for a New York City agency, supporting 700+ devices.
+          I'm looking for Summer 2027 internships in software, data, and ML.
+        </p>
+        <p>
+          Outside of class I play basketball, tennis, and bowling with friends. I founded Cooper Union Hoops,
+          the school's basketball club.
+        </p>
       </div>
-      <p>B.S. in Computer Science, GPA 3.46</p>
-      <p class="tech">Coursework: {courses.join(", ")}</p>
+      <div class="now card">
+        <p class="now-title">Right now</p>
+        <ul>
+          <li><span>Working</span>College Aide, IT Operations at NYC DYCD</li>
+          <li><span>Building</span>Commitcraft, a hardened MCP commit agent</li>
+          <li><span>Leading</span>IEEE board, Cooper OPS, Cooper Union Hoops</li>
+          <li><span>Seeking</span>Summer 2027 internships</li>
+        </ul>
+      </div>
     </div>
   </section>
 
-  <section class="section">
-    <h2>Experience</h2>
-    <ol class="section-body timeline">
-      {experience.map((e) => (
-        <li>
-          <div class="entry-head">
-            <h3>{e.role}</h3>
-            <span class="muted date">{e.dates}</span>
+  <section class="section" id="projects">
+    <div class="section-head" data-reveal>
+      <p class="eyebrow">Selected work</p>
+      <h2>Things I've <em>built.</em></h2>
+      <p>From logic gates up to LLM agents, from class and on my own.</p>
+    </div>
+    {lead && <FeaturedProject id={lead.id} {...lead.data} image={lead.data.image!} />}
+    <div class="proj-grid">
+      {rest.map((p) => <ProjectCard id={p.id} {...p.data} />)}
+    </div>
+    <p class="all-link"><a href="/projects/">See all projects →</a></p>
+  </section>
+
+  <section class="section" id="experience">
+    <div class="section-head" data-reveal>
+      <p class="eyebrow">Experience</p>
+      <h2>Where I've <em>worked.</em></h2>
+    </div>
+    <ol class="timeline">
+      {experience.map((e, i) => (
+        <li class={i === 0 ? "current" : undefined} data-reveal>
+          <div class="job card">
+            <div class="entry-head">
+              <h3>{e.role}</h3>
+              <span class="date">{e.dates}</span>
+            </div>
+            <p class="muted">{e.org} · {e.place}</p>
+            <ul class="points">{e.points.map((p) => <li>{p}</li>)}</ul>
           </div>
-          <p class="muted">{e.org}</p>
-          <ul class="points">{e.points.map((p) => <li>{p}</li>)}</ul>
         </li>
       ))}
     </ol>
   </section>
 
-  <section class="section">
-    <h2>Projects</h2>
-    <div class="section-body stack">
-      {lead && <FeaturedProject id={lead.id} {...lead.data} image={lead.data.image!} />}
-      {rest.map((p) => <ProjectCard id={p.id} {...p.data} />)}
-      <p><a href="/projects/">See all projects</a></p>
+  <section class="section" id="education" data-reveal>
+    <div class="section-head">
+      <p class="eyebrow">Education</p>
+      <h2>The Cooper <em>Union.</em></h2>
+    </div>
+    <div class="edu card">
+      <div class="edu-main">
+        <div class="entry-head">
+          <h3>B.S. in Computer Science</h3>
+          <span class="date">Expected May 2029</span>
+        </div>
+        <p class="muted">The Cooper Union for the Advancement of Science and Art · New York, NY</p>
+        <p class="edu-label">Relevant coursework</p>
+        <ul class="chips">{courses.map((c) => <li class="chip">{c}</li>)}</ul>
+      </div>
+      <div class="gpa">
+        <span class="gpa-num">3.46</span>
+        <span class="gpa-label">GPA</span>
+      </div>
     </div>
   </section>
 
-  <section class="section">
-    <h2>Skills</h2>
-    <dl class="section-body skills">
+  <section class="section" id="skills">
+    <div class="section-head" data-reveal>
+      <p class="eyebrow">Skills</p>
+      <h2>What I work <em>with.</em></h2>
+    </div>
+    <div class="skills">
       {skills.map((s) => (
-        <div>
-          <dt>{s.group}</dt>
-          <dd>{s.items.join(", ")}</dd>
-        </div>
-      ))}
-    </dl>
-  </section>
-
-  <section class="section">
-    <h2>Leadership</h2>
-    <div class="section-body stack-tight">
-      {leadership.map((l) => (
-        <div>
-          <h3>{l.title}</h3>
-          <p class="muted">{l.role}{l.note && `. ${l.note}`}</p>
+        <div class="skill card" data-reveal>
+          <h3>{s.group}</h3>
+          <ul class="chips">{s.items.map((i) => <li class="chip">{i}</li>)}</ul>
         </div>
       ))}
     </div>
   </section>
 
+  <section class="section" id="leadership">
+    <div class="section-head" data-reveal>
+      <p class="eyebrow">Leadership</p>
+      <h2>On <em>campus.</em></h2>
+    </div>
+    <div class="lead-grid">
+      {leadership.map((l) => (
+        <div class="lead card" data-reveal>
+          <p class="lead-role">{l.role}</p>
+          <h3>{l.title}</h3>
+          {l.note && <p class="muted">{l.note}</p>}
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="section" id="contact" data-reveal>
+    <div class="cta">
+      <div>
+        <h2>Let's build <em>something.</em></h2>
+        <p>I'm looking for Summer 2027 internships in software, data, and ML. My inbox is open.</p>
+      </div>
+      <div class="cta-links">
+        <a class="btn btn-light" href={`mailto:${EMAIL}`}>Email me</a>
+        <a class="btn btn-outline" href="/resume.pdf" download="Vishnu_Suresh_Resume.pdf">Download resume</a>
+      </div>
+    </div>
+  </section>
 </Base>
 
 <style>
-  /* Hero: the name is the loudest type on the site, set in Archivo's widest cut */
-  /* overflow: clip keeps the grid's bleed from widening the page on phones */
-  .hero { position: relative; padding: 4.5rem 0 3.5rem; overflow: clip; }
-  .hero-content { position: relative; }   /* sits above the grid */
-
-  /* Graph-paper dots that fade out toward the bottom-right */
-  .hero-grid {
-    position: absolute; inset: 0 -1.5rem;
-    background-image: radial-gradient(color-mix(in srgb, var(--graphite) 45%, transparent) 1.2px, transparent 1.3px);
-    background-size: 22px 22px;
-    -webkit-mask-image: radial-gradient(ellipse 80% 90% at 15% 30%, #000 30%, transparent 75%);
-            mask-image: radial-gradient(ellipse 80% 90% at 15% 30%, #000 30%, transparent 75%);
-    pointer-events: none;
+  /* ---------- Hero ---------- */
+  /* The wash bleeds past the hero so it fades out softly; body's overflow-x: clip stops it widening the page */
+  .hero {
+    position: relative;
+    display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 3rem; align-items: center;
+    padding: 5.5rem 0 3.5rem;
   }
+  .hero-content, .highlights { position: relative; }   /* sit above the wash */
+
+  /* Three blurred color blobs */
+  .wash { position: absolute; inset: 0; pointer-events: none; }
+  .wash i { position: absolute; border-radius: 50%; filter: blur(60px); opacity: 0.7; }
+  .wash i:nth-child(1) { width: 380px; height: 380px; top: 4%;  left: 2%;   background: var(--glow-1); }
+  .wash i:nth-child(2) { width: 340px; height: 340px; top: 18%; right: 6%;  background: var(--glow-2); }
+  .wash i:nth-child(3) { width: 300px; height: 300px; bottom: 2%; left: 38%; background: var(--glow-3); }
 
   .status {
-    display: inline-flex; align-items: center; gap: 0.5rem;
-    font-size: 0.88rem; font-weight: 550;
-    padding: 0.3rem 0.8rem 0.3rem 0.65rem;
+    display: inline-flex; align-items: center; gap: 0.55rem;
+    font-size: 0.86rem; font-weight: 550;
+    padding: 0.38rem 0.9rem 0.38rem 0.75rem;
     border: 1px solid var(--rule); border-radius: 999px;
-    background: var(--card);
-    margin-bottom: 1.5rem;
+    background: color-mix(in srgb, var(--card) 85%, transparent);
+    margin-bottom: 1.75rem;
   }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--trace); box-shadow: 0 0 0 3px color-mix(in srgb, var(--trace) 22%, transparent); }
+  .dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: #3f9b62; }
+  .dot::after {
+    content: ""; position: absolute; inset: -4px; border-radius: 50%;
+    border: 2px solid #3f9b62; opacity: 0;
+    animation: ping 2.2s ease-out infinite;
+  }
+  @keyframes ping { 0% { transform: scale(0.6); opacity: 0.7; } 100% { transform: scale(1.6); opacity: 0; } }
+
   .hero-name {
-    font-size: clamp(2.6rem, 8vw, 5rem);
-    font-weight: 820;
-    font-variation-settings: "wdth" 125;
-    letter-spacing: -0.02em;
-    line-height: 1;
+    font-size: clamp(3.2rem, 9.5vw, 6.4rem);
+    font-weight: 500;
+    font-variation-settings: "SOFT" 100, "WONK" 1;
+    letter-spacing: -0.035em;
+    line-height: 0.98;
   }
-  .hero-line { margin-top: 1.25rem; max-width: 34em; font-size: 1.2rem; color: var(--graphite); }
-  /* Degree / graduation / location as a compact fact row */
-  .hero-meta { display: flex; flex-wrap: wrap; gap: 0.75rem 2.5rem; margin: 1.75rem 0 0; }
-  .hero-meta dt { font-size: 0.8rem; color: var(--graphite); }
-  .hero-meta dd { margin: 0.1rem 0 0; font-weight: 620; }
+  .hero-name em { display: block; }
+  .hero-line { margin-top: 1.6rem; max-width: 31em; font-size: 1.16rem; color: var(--graphite); }
+  .hero-links { display: flex; gap: 0.65rem; flex-wrap: wrap; margin-top: 2.1rem; }
+  .socials { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; margin: 1.7rem 0 0; padding: 0; font-size: 0.92rem; }
+  .socials a { color: var(--graphite); text-decoration: none; }
+  .socials a:hover { color: var(--accent); }
 
-  .hero-links { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 2rem; }
-  /* All hero buttons share one style: accent fill */
-  .btn {
-    display: inline-block; padding: 0.55rem 1.1rem;
-    border: 1px solid var(--trace); border-radius: 6px;
-    background: var(--trace); color: var(--on-trace);
-    font-weight: 560; font-size: 0.95rem; text-decoration: none;
-    transition: filter 150ms;
+  /* Highlights card: frosted so the wash shows through */
+  .highlights {
+    padding: 0.5rem; overflow: hidden;
+    background: color-mix(in srgb, var(--card) 78%, transparent);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   }
-  .btn:hover { filter: brightness(1.12); text-decoration: none; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin: 0; }
+  .stats > div { padding: 1.15rem 1.15rem 1.05rem; border-radius: 12px; background: var(--card); border: 1px solid var(--rule); }
+  .stats dt { font-family: var(--serif); font-size: 2.3rem; font-weight: 500; letter-spacing: -0.03em; color: var(--accent); line-height: 1.05; }
+  .stats dd { margin: 0.35rem 0 0; font-size: 0.83rem; line-height: 1.45; color: var(--graphite); }
+  .facts { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem 1.5rem; margin: 0; padding: 1rem 0.9rem 0.6rem; }
+  .facts dt { font-size: 0.74rem; color: var(--graphite); }
+  .facts dd { margin: 0.1rem 0 0; font-weight: 600; font-size: 0.93rem; }
 
-  /* Experience timeline: vertical rule with a dot per job (jobs are a real sequence) */
-  .timeline { list-style: none; margin: 0; padding: 0 0 0 1.5rem; border-left: 2px solid var(--rule); }
+  /* ---------- About ---------- */
+  .about-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 2.75rem; align-items: start; }
+  .about-text { max-width: 620px; font-size: 1.08rem; }
+  .about-text p + p { margin-top: 1.1rem; }
+  .now { padding: 1.5rem 1.6rem; }
+  .now-title { font-family: var(--serif); font-style: italic; font-size: 1.1rem; color: var(--accent); margin-bottom: 0.4rem; }
+  .now ul { list-style: none; margin: 0; padding: 0; }
+  .now li { padding: 0.7rem 0; border-bottom: 1px solid var(--rule); font-size: 0.95rem; }
+  .now li:last-child { border-bottom: 0; padding-bottom: 0; }
+  .now li span { display: block; font-size: 0.76rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--graphite); }
+
+  /* ---------- Projects ---------- */
+  .proj-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; margin-top: 1.25rem; }
+  .all-link { margin-top: 1.6rem; font-weight: 600; }
+  .all-link a { text-decoration: none; }
+  .all-link a:hover { text-decoration: underline; }
+
+  /* ---------- Experience timeline: a rail with a node per job ---------- */
+  .timeline { list-style: none; margin: 0; padding: 0 0 0 2rem; position: relative; }
+  .timeline::before { content: ""; position: absolute; left: 6px; top: 0.5rem; bottom: 0.5rem; width: 2px; background: var(--rule); }
   .timeline > li { position: relative; }
-  .timeline > li + li { margin-top: 2.25rem; }
+  .timeline > li + li { margin-top: 1.25rem; }
   .timeline > li::before {
-    content: ""; position: absolute; left: calc(-1.5rem - 7px); top: 0.4rem;
+    content: ""; position: absolute; left: calc(-2rem + 1px); top: 1.75rem;
     width: 12px; height: 12px; border-radius: 50%;
-    background: var(--paper); border: 2px solid var(--trace);
+    background: var(--paper); border: 2px solid var(--accent);
   }
-  .timeline > li:first-child::before { background: var(--trace); }   /* filled = current job */
+  .timeline > li.current::before { background: var(--accent); box-shadow: 0 0 0 5px var(--accent-soft); }   /* filled = current job */
+  .job { padding: 1.5rem 1.7rem; }
 
-  .entry-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
-  .date { font-size: 0.88rem; white-space: nowrap; }
-  .points { margin: 0.6rem 0 0; padding-left: 1.1rem; }
-  .points li + li { margin-top: 0.35rem; }
+  .entry-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.25rem 1rem; flex-wrap: wrap; }
+  .date { font-size: 0.85rem; color: var(--graphite); white-space: nowrap; }
+  .entry-head + .muted { margin-top: 0.25rem; font-size: 0.95rem; }
+  .points { margin: 0.9rem 0 0; padding-left: 1.1rem; }
+  .points li { font-size: 0.98rem; }
+  .points li + li { margin-top: 0.45rem; }
+  .points li::marker { color: var(--accent); }
 
-  .stack-tight > * + * { margin-top: 1.1rem; }
-  .para { margin-top: 1rem; }
+  /* ---------- Education ---------- */
+  .edu { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2rem; padding: 1.75rem; align-items: center; }
+  .edu-label { margin: 1.2rem 0 0.6rem; font-size: 0.85rem; font-weight: 600; }
+  .gpa {
+    display: grid; place-items: center; align-content: center;
+    width: 132px; height: 132px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 25%, var(--glow-1), var(--glow-2));
+  }
+  .gpa-num { font-family: var(--serif); font-size: 2.4rem; font-weight: 500; color: var(--ink); line-height: 1; }
+  .gpa-label { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em; color: var(--ink); opacity: 0.7; margin-top: 0.3rem; }
 
-  /* Skills as a definition list: label column + comma list, no pill chips */
-  .skills { margin: 0; }
-  .skills > div { display: grid; grid-template-columns: 120px 1fr; gap: 1rem; padding: 0.55rem 0; border-bottom: 1px solid var(--rule); }
-  .skills > div:first-child { padding-top: 0; }
-  .skills dt { font-weight: 620; }
-  .skills dd { margin: 0; color: var(--graphite); }
-  @media (max-width: 520px) { .skills > div { grid-template-columns: 1fr; gap: 0.15rem; } }
+  /* ---------- Skills ---------- */
+  .skills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+  .skill { padding: 1.4rem 1.5rem 1.5rem; }
+  .skill h3 { font-size: 1.12rem; margin-bottom: 0.9rem; }
+  .skill .chip { font-size: 0.85rem; padding: 0.3rem 0.8rem; background: var(--accent-soft); color: var(--ink); }
+
+  /* ---------- Leadership ---------- */
+  .lead-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; }
+  .lead { padding: 1.4rem 1.35rem 1.5rem; }
+  .lead-role { font-size: 0.74rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 0.45rem; }
+  .lead h3 { font-size: 1.1rem; }
+  .lead .muted { margin-top: 0.5rem; font-size: 0.9rem; line-height: 1.5; }
+
+  /* ---------- Contact band: warm sunset gradient ---------- */
+  .cta {
+    position: relative; overflow: hidden;
+    display: flex; justify-content: space-between; align-items: center; gap: 2rem; flex-wrap: wrap;
+    padding: 3rem 2.75rem; border-radius: calc(var(--radius) + 8px);
+    background: linear-gradient(120deg, #a5401c 0%, #b94a3a 45%, #93375a 100%);
+    color: #fff;
+  }
+  .cta::before {
+    content: ""; position: absolute; width: 420px; height: 420px; right: -80px; top: -160px;
+    border-radius: 50%; background: #f3a26f; opacity: 0.35; filter: blur(50px); pointer-events: none;
+  }
+  .cta > * { position: relative; }
+  .cta h2 em { color: #ffd9c2; }
+  .cta p { margin-top: 0.7rem; max-width: 30em; opacity: 0.9; }
+  .cta-links { display: flex; gap: 0.65rem; flex-wrap: wrap; }
+  .btn-light { background: #fff; color: #1f1a15; border-color: #fff; }
+  .btn-light:hover { background: #ffe9dc; border-color: #ffe9dc; color: #1f1a15; }
+  .btn-outline { background: transparent; color: #fff; border-color: rgb(255 255 255 / 0.55); }
+  .btn-outline:hover { background: rgb(255 255 255 / 0.12); border-color: #fff; color: #fff; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; padding-top: 3.75rem; }
+    .lead-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 720px) {
+    .about-grid, .proj-grid, .skills { grid-template-columns: minmax(0, 1fr); }
+    .edu { grid-template-columns: minmax(0, 1fr); }
+    .gpa { width: auto; height: auto; border-radius: 14px; padding: 0.9rem 1.2rem; display: flex; gap: 0.6rem; align-items: baseline; justify-content: flex-start; }
+    .cta { padding: 2.1rem 1.5rem; }
+    .timeline { padding-left: 1.5rem; }
+    .timeline > li::before { left: calc(-1.5rem + 1px); }
+    .job { padding: 1.25rem 1.3rem; }
+    .wash i { filter: blur(45px); }
+    .wash i:nth-child(1) { width: 260px; height: 260px; }
+    .wash i:nth-child(2) { width: 240px; height: 240px; }
+    .wash i:nth-child(3) { width: 220px; height: 220px; left: 20%; }
+  }
+  @media (max-width: 480px) {
+    .lead-grid { grid-template-columns: minmax(0, 1fr); }
+    .stats dt { font-size: 1.9rem; }
+    .stats > div { padding: 0.95rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dot::after { animation: none; }
+  }
 </style>

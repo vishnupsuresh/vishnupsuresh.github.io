@@ -1,0 +1,57 @@
+---
+// /resume/ : the PDF in an inline viewer with download and open-in-tab buttons.
+// To update: replace public/resume.pdf. This page needs no edits.
+import Base from "../layouts/Base.astro";
+
+const PDF = "/resume.pdf";
+---
+<Base title="Resume | Vishnu Suresh" description="Resume of Vishnu Suresh, Computer Science at The Cooper Union.">
+  <header class="page-head">
+    <div>
+      <p class="eyebrow">Resume</p>
+      <h1>My <em>resume.</em></h1>
+      <p class="lede">One page: education, projects, experience, and skills. Updated December 2026.</p>
+    </div>
+    <div class="actions">
+      <a class="btn" href={PDF} download="Vishnu_Suresh_Resume.pdf">Download PDF</a>
+      <a class="btn btn-ghost" href={PDF} target="_blank" rel="noopener">Open in new tab ↗</a>
+    </div>
+  </header>
+
+  <!-- Inline viewer for desktop browsers; phones mostly can't embed PDFs, so they get the fallback card -->
+  <div class="viewer card">
+    <iframe src={`${PDF}#view=FitH&toolbar=0`} title="Vishnu Suresh resume (PDF)" loading="lazy"></iframe>
+  </div>
+  <div class="fallback card">
+    <p class="fallback-title">Vishnu_Suresh_Resume.pdf</p>
+    <p class="muted">Your browser can't show the PDF here. Open or download it instead.</p>
+    <div class="actions">
+      <a class="btn" href={PDF} target="_blank" rel="noopener">Open PDF</a>
+      <a class="btn btn-ghost" href={PDF} download="Vishnu_Suresh_Resume.pdf">Download</a>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .page-head {
+    display: flex; justify-content: space-between; align-items: flex-end; gap: 1.5rem; flex-wrap: wrap;
+    padding: 4rem 0 2rem;
+  }
+  .page-head h1 { font-size: clamp(2.3rem, 6vw, 3.6rem); font-weight: 500; font-variation-settings: "SOFT" 100, "WONK" 1; letter-spacing: -0.03em; }
+  .lede { margin-top: 0.9rem; font-size: 1.1rem; color: var(--graphite); }
+  .actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+
+  /* Letter-size page ratio (8.5 x 11) so the whole page fits without inner scrolling */
+  .viewer { overflow: hidden; padding: 0; background: #525659; }
+  .viewer iframe { display: block; width: 100%; aspect-ratio: 8.5 / 11; max-height: 1400px; border: 0; }
+
+  .fallback { display: none; padding: 1.5rem; }
+  .fallback-title { font-weight: 600; font-size: 0.9rem; }
+  .fallback .muted { margin: 0.4rem 0 1.2rem; }
+
+  @media (max-width: 720px) {
+    .page-head { padding-top: 3rem; }
+    .viewer { display: none; }
+    .fallback { display: block; }
+  }
+</style>
