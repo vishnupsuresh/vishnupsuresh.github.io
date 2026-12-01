@@ -263,7 +263,7 @@ const leadership = [
 
   /* Three blurred color blobs */
   .wash { position: absolute; inset: 0; pointer-events: none; }
-  .wash i { position: absolute; border-radius: 50%; filter: blur(60px); opacity: 0.7; }
+  .wash i { position: absolute; border-radius: 50%; filter: blur(70px); opacity: var(--glow-opacity); }
   .wash i:nth-child(1) { width: 380px; height: 380px; top: 4%;  left: 2%;   background: var(--glow-1); }
   .wash i:nth-child(2) { width: 340px; height: 340px; top: 18%; right: 6%;  background: var(--glow-2); }
   .wash i:nth-child(3) { width: 300px; height: 300px; bottom: 2%; left: 38%; background: var(--glow-3); }
@@ -374,24 +374,24 @@ const leadership = [
   .lead h3 { font-size: 1.1rem; }
   .lead .muted { margin-top: 0.5rem; font-size: 0.9rem; line-height: 1.5; }
 
-  /* ---------- Contact band: warm sunset gradient ---------- */
+  /* ---------- Contact band: midnight-to-indigo gradient ---------- */
   .cta {
     position: relative; overflow: hidden;
     display: flex; justify-content: space-between; align-items: center; gap: 2rem; flex-wrap: wrap;
     padding: 3rem 2.75rem; border-radius: calc(var(--radius) + 8px);
-    background: linear-gradient(120deg, #a5401c 0%, #b94a3a 45%, #93375a 100%);
+    background: linear-gradient(120deg, #15163a 0%, #2b2a8a 55%, #4f46e5 100%);
     color: #fff;
   }
   .cta::before {
     content: ""; position: absolute; width: 420px; height: 420px; right: -80px; top: -160px;
-    border-radius: 50%; background: #f3a26f; opacity: 0.35; filter: blur(50px); pointer-events: none;
+    border-radius: 50%; background: #8b85ff; opacity: 0.25; filter: blur(60px); pointer-events: none;
   }
   .cta > * { position: relative; }
-  .cta h2 em { color: #ffd9c2; }
+  .cta h2 em { color: #c7c4ff; }
   .cta p { margin-top: 0.7rem; max-width: 30em; opacity: 0.9; }
   .cta-links { display: flex; gap: 0.65rem; flex-wrap: wrap; }
-  .btn-light { background: #fff; color: #1f1a15; border-color: #fff; }
-  .btn-light:hover { background: #ffe9dc; border-color: #ffe9dc; color: #1f1a15; }
+  .btn-light { background: #fff; color: #1a1b2e; border-color: #fff; }
+  .btn-light:hover { background: #eef0ff; border-color: #eef0ff; color: #1a1b2e; }
   .btn-outline { background: transparent; color: #fff; border-color: rgb(255 255 255 / 0.55); }
   .btn-outline:hover { background: rgb(255 255 255 / 0.12); border-color: #fff; color: #fff; }
 

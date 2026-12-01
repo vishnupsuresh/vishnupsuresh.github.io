@@ -85,22 +85,23 @@ const EMAIL = "vishnups0001@gmail.com";
 </html>
 
 <style is:global>
-  /* ---------- Tokens: warm paper, ink, and one terracotta accent ---------- */
+  /* ---------- Tokens: near-white paper, midnight ink, one indigo accent ---------- */
   :root {
-    --paper: #faf6f0;
-    --paper-2: #f2ebe1;        /* sunken bands, chips, code backgrounds */
-    --card: #fffdf9;           /* raised surfaces */
-    --ink: #1f1a15;
-    --graphite: #6b6158;
-    --rule: #e6ddd1;
-    --accent: #b4491f;         /* terracotta, 5:1 on paper */
-    --accent-soft: color-mix(in srgb, var(--accent) 9%, transparent);
+    --paper: #fbfbfd;
+    --paper-2: #f1f2f8;        /* sunken bands, chips, code backgrounds */
+    --card: #ffffff;           /* raised surfaces */
+    --ink: #1a1b2e;
+    --graphite: #5d6079;
+    --rule: #e5e6f0;
+    --accent: #4f46e5;         /* indigo, 6:1 on paper */
+    --accent-soft: color-mix(in srgb, var(--accent) 8%, transparent);
     --on-accent: #ffffff;
-    --glow-1: #f6c9a8;         /* hero wash: peach */
-    --glow-2: #f3b8c3;         /*            rose  */
-    --glow-3: #f7dfa6;         /*            sand  */
-    --shadow: 0 1px 2px rgb(60 40 20 / 0.04), 0 10px 30px -14px rgb(60 40 20 / 0.16);
-    --shadow-lift: 0 2px 6px rgb(60 40 20 / 0.06), 0 22px 44px -18px rgb(60 40 20 / 0.28);
+    --glow-1: #c7c4ff;         /* hero wash: periwinkle */
+    --glow-2: #e2c6ff;         /*            lilac      */
+    --glow-3: #bfdcff;         /*            sky        */
+    --glow-opacity: 0.35;      /* kept low: a hint of color, not a light show */
+    --shadow: 0 1px 2px rgb(26 27 46 / 0.04), 0 10px 30px -14px rgb(26 27 46 / 0.14);
+    --shadow-lift: 0 2px 6px rgb(26 27 46 / 0.06), 0 22px 44px -18px rgb(26 27 46 / 0.24);
     --radius: 18px;
     --wrap: 1080px;
     --serif: "Fraunces Variable", Georgia, serif;
@@ -109,17 +110,18 @@ const EMAIL = "vishnups0001@gmail.com";
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --paper: #15120f;
-      --paper-2: #211c17;
-      --card: #1c1814;
-      --ink: #f2ebe1;
-      --graphite: #a99e92;
-      --rule: #2f2822;
-      --accent: #ee8a5f;
-      --on-accent: #1d0f08;    /* light accent needs dark text for contrast */
-      --glow-1: #6b3420;
-      --glow-2: #5c2638;
-      --glow-3: #5a4418;
+      --paper: #0d0e1a;
+      --paper-2: #181a2e;
+      --card: #14162a;
+      --ink: #ffffff;          /* pure white text and buttons: the white accents */
+      --graphite: #a3a6c4;
+      --rule: #262944;
+      --accent: #8b85ff;
+      --on-accent: #0d0e1a;    /* light accent needs dark text for contrast */
+      --glow-1: #3a2f8f;
+      --glow-2: #5a2a7a;
+      --glow-3: #1f3f80;
+      --glow-opacity: 0.4;
       --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 30px -14px rgb(0 0 0 / 0.6);
       --shadow-lift: 0 2px 6px rgb(0 0 0 / 0.35), 0 22px 44px -18px rgb(0 0 0 / 0.75);
     }
